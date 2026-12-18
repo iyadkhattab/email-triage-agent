@@ -1,5 +1,5 @@
 {
-  "timeZone": "Etc/UTC",
+  "timeZone": "Africa/Cairo",
   "dependencies": {
     "enabledAdvancedServices": [
       { "userSymbol": "Gmail", "serviceId": "gmail", "version": "v1" }
@@ -7,8 +7,6 @@
   },
   "oauthScopes": [
     "https://www.googleapis.com/auth/gmail.modify",
-    "https://www.googleapis.com/auth/script.external_request",
-    "https://www.googleapis.com/auth/script.scriptapp",
     "https://www.googleapis.com/auth/userinfo.email"
   ],
   "exceptionLogging": "STACKDRIVER",

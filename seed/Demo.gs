@@ -1,12 +1,15 @@
 /**
- * Demo-inbox helpers for filming. Use ONLY in the demo Gmail account.
+ * Demo inbox for filming the email triage agent. Use ONLY in the demo Gmail account.
+ * No API key needed: this script never calls an AI. It only fills and resets the demo inbox.
  *
  * seedDemoInbox()  puts realistic, fictional emails into this inbox as unread. They are inserted
  *                  directly into the mailbox (Gmail API messages.insert): nothing is sent, and no
  *                  one receives anything. All senders use example.com, a domain reserved for examples.
- * resetDemo()      for a retake: removes the triage labels, marks the seeded emails unread again,
- *                  and deletes only the drafts this agent created.
+ * resetDemo()      for a retake: removes the triage labels from the demo emails, marks them unread
+ *                  again, and deletes the drafts in those demo threads. Nothing else is touched.
  */
+
+const TRIAGE_LABELS = ['Reply now', 'Later', 'Ignore'];
 
 const DEMO_EMAILS = [
   // Reply now: client / lead waiting, money or a deadline
@@ -59,26 +62,36 @@ function seedDemoInbox() {
     const msg = Gmail.Users.Messages.insert(
       { raw: Utilities.base64EncodeWebSafe(raw), labelIds: ['INBOX', 'UNREAD'] },
       'me', null, { internalDateSource: 'dateHeader' });
-    ids.push(msg.id);
+    ids.push({ id: msg.id, threadId: msg.threadId });
   });
   const p = PropertiesService.getScriptProperties();
-  const all = JSON.parse(p.getProperty('DEMO_MESSAGE_IDS') || '[]').concat(ids);   // keep earlier batches
-  p.setProperty('DEMO_MESSAGE_IDS', JSON.stringify(all.slice(-200)));
+  const all = JSON.parse(p.getProperty('DEMO_MESSAGES') || '[]').concat(ids);   // keep earlier batches
+  p.setProperty('DEMO_MESSAGES', JSON.stringify(all.slice(-200)));
   console.log('Seeded ' + ids.length + ' demo emails into ' + me + '. Nothing was sent.');
 }
 
 function resetDemo() {
-  const p = PropertiesService.getScriptProperties();
-  const labelIds = Object.values(ensureLabels_());
-  JSON.parse(p.getProperty('DEMO_MESSAGE_IDS') || '[]').forEach(id => {
-    try { Gmail.Users.Messages.modify({ removeLabelIds: labelIds, addLabelIds: ['UNREAD'] }, 'me', id); }
-    catch (err) { console.warn('Message ' + id + ' not found (already deleted?)'); }
+  const demo = JSON.parse(PropertiesService.getScriptProperties().getProperty('DEMO_MESSAGES') || '[]');
+  const labelIds = (Gmail.Users.Labels.list('me').labels || [])
+    .filter(l => TRIAGE_LABELS.indexOf(l.name) !== -1).map(l => l.id);
+  demo.forEach(m => {
+    try {
+      const change = { addLabelIds: ['UNREAD'] };
+      if (labelIds.length) change.removeLabelIds = labelIds;
+      Gmail.Users.Messages.modify(change, 'me', m.id);
+    } catch (err) { console.warn('Message ' + m.id + ' not found (already deleted?)'); }
   });
-  let removed = 0;
-  JSON.parse(p.getProperty('AGENT_DRAFT_IDS') || '[]').forEach(id => {
-    try { Gmail.Users.Drafts.remove('me', id); removed++; }
-    catch (err) { /* already sent by you, or deleted */ }
-  });
-  p.setProperty('AGENT_DRAFT_IDS', '[]');
-  console.log('Reset: labels cleared, demo emails unread again, ' + removed + ' agent draft(s) removed.');
+  // delete drafts only inside the demo threads, so nothing else in the account is touched
+  const threads = {};
+  demo.forEach(m => threads[m.threadId] = true);
+  let removed = 0, pageToken;
+  do {
+    const page = Gmail.Users.Drafts.list('me', { pageToken: pageToken, maxResults: 100 });
+    (page.drafts || []).forEach(d => {
+      if (d.message && threads[d.message.threadId]) { Gmail.Users.Drafts.remove('me', d.id); removed++; }
+    });
+    pageToken = page.nextPageToken;
+  } while (pageToken);
+  console.log('Reset: triage labels cleared, ' + demo.length + ' demo emails unread again, ' +
+              removed + ' draft(s) in demo threads removed.');
 }
