@@ -1,5 +1,8 @@
 # Email triage agent (Claude Code, no code, no API key)
 
+> **Also here:** [`downloads-tidier/`](downloads-tidier/), an agent that tidies a Downloads folder every night,
+> renames screenshots by what's in them, deletes nothing and keeps an undo log (video 2).
+
 Every morning around 7, Claude Code reads your unread Gmail, sorts each email into **Reply now**,
 **Later** or **Ignore** with your own rules, and saves draft replies for the Reply now pile.
 It is told never to send, reply, forward or delete anything. You still press send.
