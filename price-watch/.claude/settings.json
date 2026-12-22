@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "PowerShell(.\\fetch.ps1)"
+    ],
+    "deny": [
+      "Edit(/fetch.ps1)",
+      "Edit(/pages.txt)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  }
+}

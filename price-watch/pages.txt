@@ -1,0 +1,5 @@
+# name  address
+thistlebill  https://iyadkhattab.github.io/price-watch-demo/thistlebill.html
+mothledger  https://iyadkhattab.github.io/price-watch-demo/mothledger.html
+pinecrate  https://iyadkhattab.github.io/price-watch-demo/pinecrate.html
+oldtool  https://iyadkhattab.github.io/price-watch-demo/oldtool.html

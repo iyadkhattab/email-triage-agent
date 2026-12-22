@@ -2,6 +2,7 @@
 
 > **Also here:** [`downloads-tidier/`](downloads-tidier/), an agent that tidies a Downloads folder every night,
 > renames screenshots by what's in them, deletes nothing and keeps an undo log (video 2).
+> And [`price-watch/`](price-watch/), a weekly check of pricing pages that quotes the old and new line for every change (video 3).
 
 Every morning around 7, Claude Code reads your unread Gmail, sorts each email into **Reply now**,
 **Later** or **Ignore** with your own rules, and saves draft replies for the Reply now pile.
