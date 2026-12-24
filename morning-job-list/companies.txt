@@ -1,0 +1,23 @@
+# system company   (both are in the address of any job at that company)
+# titles: used the first time a company is read, when every job is new to you
+titles: support, customer engineer, technical account, helpdesk, solutions engineer
+greenhouse gitlab
+greenhouse grafanalabs
+greenhouse cloudflare
+greenhouse elastic
+greenhouse stripe
+greenhouse intercom
+ashby supabase
+ashby n8n
+ashby lovable
+ashby render
+greenhouse datadog
+greenhouse mongodb
+greenhouse vercel
+greenhouse canonical
+greenhouse figma
+greenhouse typeform
+ashby notion
+ashby elevenlabs
+ashby sentry
+ashby posthog
